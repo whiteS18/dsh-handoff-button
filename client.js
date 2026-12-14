@@ -17,7 +17,8 @@
  * - busy: dimmed history icon (disabled).
  * - done: green check icon for ~2s, then auto-resets to idle. Clicking in the
  *   done state opens the generated file through the Host
- *   (`remote.session.openWorkspacePath`) so DSH / better-sidebar can show it
+ *   (`remote.desktopFiles.open`, or the legacy `remote.session.openWorkspacePath`
+ *   on DSH < 0.2.3-alpha.4) so DSH / better-sidebar can show it
  *   in the in-app editor instead of a raw browser tab.
  * - error: red warning icon (click retries).
  *
@@ -84,10 +85,29 @@ window.__ModuleLoader__.load({
       return null;
     }
 
+    function desktopFilesRemote(ctx) {
+      if (ctx.remote && ctx.remote.desktopFiles) return ctx.remote.desktopFiles;
+      if (typeof ctx.get === 'function') return ctx.get('remote.desktopFiles') || null;
+      return null;
+    }
+
+    // DSH >= 0.2.3-alpha.4 moved the native file-open operation out of the
+    // session Remote namespace into desktopFiles/open (parameters and result
+    // unchanged). Prefer the new namespace; fall back to the legacy
+    // session.openWorkspacePath on older runtimes.
     async function openInApp(ctx, path) {
+      const desktopFiles = desktopFilesRemote(ctx);
+      if (desktopFiles && typeof desktopFiles.open === 'function') {
+        const result = await desktopFiles.open({ path: path });
+        if (result && result.ok === false) {
+          const err = result.error;
+          throw new Error((err && err.message) || '打开失败');
+        }
+        return;
+      }
       const session = sessionRemote(ctx);
       if (!session || typeof session.openWorkspacePath !== 'function') {
-        throw new Error('无法在软件内打开文件（remote.session 不可用）');
+        throw new Error('无法在软件内打开文件（remote.desktopFiles 不可用）');
       }
       const result = await session.openWorkspacePath({ path: path });
       if (result && result.ok === false) {
@@ -171,7 +191,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    const inject = ['slots', 'timer', 'remote', 'remote.session'];
+    const inject = ['slots', 'timer', 'remote', 'remote.session', 'remote.desktopFiles'];
 
     function apply(ctx) {
       injectStyle();
