@@ -1,55 +1,56 @@
 {
-  "name": "dsh-handoff-button",
-  "version": "0.1.7",
-  "description": "Handoff button for DeepSeek Harness: adds a button to every assistant message that writes a whole-session handoff document into the workspace /handoff directory.",
-  "keywords": [
-    "deepseek",
-    "deepseek-harness",
-    "dsh",
-    "plugin",
-    "handoff",
-    "cordis",
-    "agent"
-  ],
-  "type": "module",
-  "main": "index.js",
-  "scripts": {
-    "test": "node --test test/*.test.js"
-  },
-  "exports": {
-    ".": "./index.js",
-    "./client": "./client.js",
-    "./package.json": "./package.json"
-  },
-  "files": [
-    "index.js",
-    "client.js",
-    "cordis.patch.yml",
-    "README.md",
-    "assets/write.png"
-  ],
-  "dsh": {
-    "bundle": {
-      "patch": "./cordis.patch.yml"
+    "name": "dsh-handoff-button",
+    "version": "0.1.8",
+    "description": "Handoff button for DeepSeek Harness: adds a button to every assistant message that writes a whole-session handoff document into the workspace /handoff directory.",
+    "keywords": [
+        "deepseek",
+        "deepseek-harness",
+        "dsh",
+        "plugin",
+        "handoff",
+        "cordis",
+        "agent"
+    ],
+    "type": "module",
+    "main": "index.js",
+    "scripts": {
+        "test": "node --test test/*.test.js"
     },
-    "client": {
-      "platform": "web",
-      "inject": [
-        "@deepseek-ai/dsh-client-ui-conversation"
-      ]
+    "exports": {
+        ".": "./index.js",
+        "./client": "./client.js",
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "index.js",
+        "client.js",
+        "cordis.patch.yml",
+        "README.md",
+        "assets/write.png"
+    ],
+    "dsh": {
+        "bundle": {
+            "patch": "./cordis.patch.yml"
+        },
+        "client": {
+            "platform": "web",
+            "inject": [
+                "@deepseek-ai/dsh-client-ui-conversation"
+            ]
+        }
+    },
+    "engines": {
+        "node": ">=22.19",
+        "dsh": ">=0.1.5-rc.1 <0.4.0-0"
+    },
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/whiteS18/dsh-handoff-button.git"
+    },
+    "bugs": "https://github.com/whiteS18/dsh-handoff-button/issues",
+    "homepage": "https://github.com/whiteS18/dsh-handoff-button#readme",
+    "publishConfig": {
+        "registry": "https://registry.npmjs.org"
     }
-  },
-  "engines": {
-    "node": ">=22.19"
-  },
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/whiteS18/dsh-handoff-button.git"
-  },
-  "bugs": "https://github.com/whiteS18/dsh-handoff-button/issues",
-  "homepage": "https://github.com/whiteS18/dsh-handoff-button#readme",
-  "publishConfig": {
-    "registry": "https://registry.npmjs.org"
-  }
 }
