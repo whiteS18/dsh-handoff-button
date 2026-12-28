@@ -81,13 +81,13 @@ window.__ModuleLoader__.load({
 
     function sessionRemote(ctx) {
       if (ctx.remote && ctx.remote.session) return ctx.remote.session;
-      if (typeof ctx.get === 'function') return ctx.get('remote.session') || null;
+      if (typeof ctx.get === 'function') return ctx.get('remote:session') || null;
       return null;
     }
 
     function desktopFilesRemote(ctx) {
       if (ctx.remote && ctx.remote.desktopFiles) return ctx.remote.desktopFiles;
-      if (typeof ctx.get === 'function') return ctx.get('remote.desktopFiles') || null;
+      if (typeof ctx.get === 'function') return ctx.get('remote:desktopFiles') || null;
       return null;
     }
 
@@ -191,7 +191,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    const inject = ['slots', 'timer', 'remote', 'remote.session', 'remote.desktopFiles'];
+    const inject = ['slots', 'std:timer', 'remote', 'remote:session', 'remote:desktopFiles'];
 
     function apply(ctx) {
       injectStyle();
