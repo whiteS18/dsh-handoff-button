@@ -174,7 +174,7 @@ test('buildLlmUserText omits the focus line when none is provided', () => {
   assert.match(text, /\(none\)/)
 })
 
-function mockWriteCtx({ cwd, title = '登录超时', events }) {
+function mockWriteCtx({ cwd, title = '登录超时', events, llm = null, agentDefaultModel = null }) {
   const calls = { writeText: [] }
   const fs = {
     async resolve(rel, opts) {
@@ -198,8 +198,8 @@ function mockWriteCtx({ cwd, title = '登录超时', events }) {
       get(name) {
         if (name === 'sessionQuery') return sessionQuery
         if (name === 'fs') return fs
-        if (name === 'llm') return null
-        if (name === 'agentDefaultModel') return null
+        if (name === 'llm') return llm
+        if (name === 'agentDefaultModel') return agentDefaultModel
         return undefined
       },
     },
@@ -237,6 +237,43 @@ test('writeHandoff fallback keeps the first-turn goal instead of only the tail',
     assert.match(text, /tdd/)
     assert.match(text, /docs\/plan\.md/)
     assert.equal(text.includes('later-asst-5'), false)
+  } finally {
+    silent.restore()
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
+test('writeHandoff sends a one-shot RequestUserInput without undeclared source or purpose', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-handoff-llm-'))
+  const silent = silenceConsoleError()
+  try {
+    const captured = []
+    const llm = {
+      async *stream(options) {
+        captured.push(options)
+        yield { type: 'text-delta', index: 0, text: '## Status\n\n- 进行中\n' }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+      },
+    }
+    const modelService = {
+      currentSelection: () => ({ provider: 'deepseek', model: 'deepseek-chat' }),
+    }
+    const { ctx } = mockWriteCtx({
+      cwd: dir,
+      events: [userMsg('继续'), asstMsg('好')],
+      llm,
+      agentDefaultModel: modelService,
+    })
+    const result = await writeHandoff(ctx, { sessionId: 'sess-llm' })
+    assert.equal(result.ok, true, result.error)
+    assert.equal(result.mode, 'llm')
+    assert.equal(captured.length, 1)
+    const [message] = captured[0].messages
+    assert.equal(message.role, 'user')
+    assert.equal(message.id, undefined)
+    assert.equal(message.source, undefined)
+    assert.equal(captured[0].purpose, undefined)
+    assert.equal(captured[0].maxTokens, 4096)
   } finally {
     silent.restore()
     await rm(dir, { recursive: true, force: true })

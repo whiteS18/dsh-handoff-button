@@ -442,19 +442,18 @@ async function summarizeWithLlm(ctx, sessionId, { title, cwd, transcript, refs, 
   ].join('\n')
 
   const userText = buildLlmUserText({ title, cwd, transcript, refs, skills, focus })
+  // A one-shot request is a RequestUserInput: it has no durable Session
+  // identity or source, so no MessageSourceMap entry is invented here.
   const options = {
     provider: selection.provider,
     model: selection.model,
     messages: [{
-      id: 'handoff-llm-' + Date.now() + '-' + Math.random().toString(36).slice(2),
       role: 'user',
       content: [{ type: 'text', text: userText }],
-      source: { kind: 'plugin', plugin: 'dsh-handoff-button' },
     }],
     system,
     maxTokens: 4096,
     sessionId,
-    purpose: 'handoff',
   }
 
   let text = ''

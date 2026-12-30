@@ -21,7 +21,7 @@ DeepSeek Harness 插件：在每条 AI 回复的底部操作行添加一个 Hand
   `handoff/` 目录不存在时自动创建
 - **脱敏**：API key、token、密码等常见敏感信息在写入前自动打码
 - **References**：自动收集会话中实际触碰过的文件路径，**只保留工作区内的文件，统一转换为相对工作区根目录的相对路径**（跨机器/多人协作可读；工作区外的系统路径、临时目录、本机配置等一律不收录，上限 30 条）；Suggested Skills 在降级摘要中列出会话中实际调用过的技能（上限 15 个），LLM 模式下由模型以这些技能为线索给出 2–5 个建议
-- **生成管线**：转录按轮压缩（用户消息全留，助手每轮只留最后一条 text 块、跳过 reasoning 以防泄露思维链），默认取 24 行、尾部优先，中间省略处插入标记；LLM 使用当前默认模型（maxTokens 4096、purpose `handoff`），产出 500 词以内的五段文档；文档头部带引用块（生成方式 / 时间 / sessionId / focus），降级时文末附 LLM 失败原因注释
+- **生成管线**：转录按轮压缩（用户消息全留，助手每轮只留最后一条 text 块、跳过 reasoning 以防泄露思维链），默认取 24 行、尾部优先，中间省略处插入标记；LLM 使用当前默认模型（maxTokens 4096），产出 500 词以内的五段文档；文档头部带引用块（生成方式 / 时间 / sessionId / focus），降级时文末附 LLM 失败原因注释
 - **落盘位置**：原版 skill 写到系统临时目录以免 agent 污染仓库；本插件是用户点击的持久交接件，写入该会话工作区的 `handoff/`，以便 `openWorkspacePath` 在软件内打开、跨会话复用
 - **沙箱**：写入围栏钉在**该会话工作区**，而不是 host 默认根目录，因此不会出现 `file access denied under workspace-write mode`；若会话 approval 为 never（无法升级沙箱），仍会写入 `handoff/`
 
@@ -135,7 +135,7 @@ workspace.
   messages kept in full, only the last text block of each assistant turn is
   kept, reasoning skipped so no chain-of-thought leaks), defaulting to 24
   rows favoring the tail with omission markers in between. The LLM uses the
-  current default model (maxTokens 4096, purpose `handoff`) to produce a
+  current default model (maxTokens 4096) to produce a
   five-section document within 500 words. The document header carries a
   quote block (generation mode / time / sessionId / focus); in degraded
   mode the LLM failure reason is appended as an HTML comment.
